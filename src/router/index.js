@@ -1,12 +1,21 @@
 
 import { createRouter, createWebHistory } from 'vue-router'
+import MainLayout from '../layouts/MainLayout.vue'
 
-// Menghubungkan alamat halaman dengan file halaman
+// Mengatur halaman utama dan halaman login
 const routes = [
   {
     path: '/',
-    name: 'Home',
-    component: () => import('../pages/HomePage.vue')
+    component: MainLayout,
+
+    // Halaman yang tampil di dalam MainLayout
+    children: [
+      {
+        path: '',
+        name: 'Dashboard',
+        component: () => import('../pages/HomePage.vue')
+      }
+    ]
   },
   {
     path: '/login',
@@ -15,7 +24,7 @@ const routes = [
   }
 ]
 
-// Mengaktifkan pengaturan perpindahan halaman
+// Mengaktifkan Router
 const router = createRouter({
   history: createWebHistory(),
   routes
