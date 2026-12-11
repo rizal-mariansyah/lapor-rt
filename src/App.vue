@@ -1,7 +1,9 @@
+
 <script setup>
-import HelloWorld from './components/HelloWorld.vue'
+import { RouterView } from 'vue-router'
 </script>
 
 <template>
-  <HelloWorld />
+  <!-- Menampilkan halaman sesuai alamat URL -->
+  <RouterView />
 </template>
