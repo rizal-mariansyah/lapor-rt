@@ -8,5 +8,5 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [vue()],
-  base: '/lapor-rt/'
+  '/lapor-rt/'
 })
