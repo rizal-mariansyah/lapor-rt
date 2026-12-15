@@ -1,4 +1,5 @@
-// Konfigurasi Drizzle ORM
+// Membaca variabel dari file .env
+import "dotenv/config";
 import { defineConfig } from "drizzle-kit";
 
 export default defineConfig({
@@ -7,8 +8,8 @@ export default defineConfig({
   dialect: "sqlite",
   driver: "d1-http",
   dbCredentials: {
-    accountId: "",
-    databaseId: "0ef4f079-94e2-45c7-9514-7368125ab7ec",
-    token: "",
+    accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
+    databaseId: process.env.CLOUDFLARE_DATABASE_ID,
+    token: process.env.CLOUDFLARE_D1_TOKEN,
   },
 });
