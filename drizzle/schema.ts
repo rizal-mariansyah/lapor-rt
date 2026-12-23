@@ -4,9 +4,11 @@ import { sqliteTable, AnySQLiteColumn, integer, text, foreignKey } from "drizzle
 export const users = sqliteTable("users", {
 	id: integer().primaryKey({ autoIncrement: true }),
 	nama: text().notNull(),
-	email: text("email").notNull().unique(),
+	noHp: text("no_hp").notNull(),
+	username: text(),
 	password: text().notNull(),
 	role: text().default("warga").notNull(),
+	status: text().default("aktif").notNull(),
 });
 
 export const reports = sqliteTable("reports", {
