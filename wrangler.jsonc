@@ -2,6 +2,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "lapor-rt",
+  "main": "server/index.js",
   "compatibility_date": "2026-12-15",
   "d1_databases": [
     {
