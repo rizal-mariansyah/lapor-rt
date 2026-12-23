@@ -1,10 +1,13 @@
+
 -- Tabel akun warga dan admin
 CREATE TABLE users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nama TEXT NOT NULL,
-    email TEXT NOT NULL UNIQUE,
+    no_hp TEXT NOT NULL UNIQUE,
+    username TEXT UNIQUE,
     password TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'warga'
+    role TEXT NOT NULL DEFAULT 'warga',
+    status TEXT NOT NULL DEFAULT 'aktif'
 );
 
 -- Tabel laporan warga
