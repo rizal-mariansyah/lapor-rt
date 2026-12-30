@@ -3,6 +3,7 @@ import MainLayout from "../layouts/MainLayout.vue";
 import HomePage from "../pages/HomePage.vue";
 import LoginPage from "../pages/LoginPage.vue";
 import RegisterPage from "../pages/RegisterPage.vue";
+import { useAuthStore } from "../stores/loginPengguna";
 
 const routes = [
   {
@@ -13,6 +14,7 @@ const routes = [
         path: "",
         name: "home",
         component: HomePage,
+         meta: { requiresAuth: true },
       },
     ],
   },
@@ -31,6 +33,16 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+});
+
+// Memeriksa login sebelum membuka halaman
+router.beforeEach((to) => {
+  const authStore = useAuthStore();
+
+  // Jika halaman membutuhkan login
+  if (to.meta.requiresAuth && !authStore.token) {
+    return { name: "login" };
+  }
 });
 
 export default router;

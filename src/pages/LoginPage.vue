@@ -40,6 +40,14 @@
 
 <script setup>
 import { ref } from "vue";
+import { useAuthStore } from "../stores/loginPengguna";
+import { useRouter } from "vue-router";
+
+// Menggunakan penyimpanan login
+const authStore = useAuthStore();
+
+// Menggunakan router untuk berpindah halaman
+const router = useRouter();
 
 // Menyimpan identitas dan password
 const identitas = ref("");
@@ -61,14 +69,21 @@ async function login() {
 
     const hasil = await response.json();
 
-    alert(hasil.message);
+    // Jika login berhasil
+    if (hasil.success) {
+      // Menyimpan token dan data pengguna
+      authStore.setLogin(hasil);
 
+      // Mengarahkan pengguna ke halaman utama
+      router.push("/");
+    } else {
+      alert(hasil.message);
+    }
   } catch (error) {
     alert("Tidak dapat terhubung ke server.");
     console.error(error);
   }
 }
-
 </script>
 
 <style scoped>
