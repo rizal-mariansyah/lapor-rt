@@ -47,94 +47,114 @@ async function hashPassword(password) {
 
 // API untuk registrasi warga
 app.post("/api/register", async (c) => {
-  // Mengambil data yang dikirim dari frontend
-  const body = await c.req.json();
+  try {
+    // Mengambil data yang dikirim dari frontend
+    const body = await c.req.json();
 
-  // Mengambil data dari formulir
-  const { nama, noHp, password } = body;
+    // Mengambil data dari formulir
+    const { nama, noHp, password } = body;
 
-  // Memeriksa apakah semua data sudah diisi
-  if (!nama || !noHp || !password) {
-    return c.json(
-      {
-        success: false,
-        message: "Semua data wajib diisi!",
-      },
-      400,
-    );
-  }
+    // Memeriksa kelengkapan dan tipe data
+    if (
+      typeof nama !== "string" ||
+      typeof noHp !== "string" ||
+      typeof password !== "string" ||
+      !nama.trim() ||
+      !noHp.trim() ||
+      !password.trim()
+    ) {
+      return c.json(
+        {
+          success: false,
+          message: "Semua data wajib diisi dengan format yang benar!",
+        },
+        400,
+      );
+    }
     // Memeriksa format nomor HP Indonesia
-  const phonePattern = /^0[0-9]{9,12}$/;
+    const phonePattern = /^0[0-9]{9,12}$/;
 
-  if (!phonePattern.test(noHp)) {
-    return c.json(
-      {
-        success: false,
-        message: "Format nomor HP tidak valid!",
-      },
-      400,
-    );
-  }
+    if (!phonePattern.test(noHp)) {
+      return c.json(
+        {
+          success: false,
+          message: "Format nomor HP tidak valid!",
+        },
+        400,
+      );
+    }
     // Membersihkan spasi di awal dan akhir nama
-  const namaBersih = nama.trim();
+    const namaBersih = nama.trim();
 
-  // Memeriksa panjang nama
-  if (namaBersih.length < 3) {
+    // Memeriksa panjang nama
+    if (namaBersih.length < 3) {
+      return c.json(
+        {
+          success: false,
+          message: "Nama minimal 3 karakter!",
+        },
+        400,
+      );
+    }
+
+    // Memeriksa panjang password
+    if (password.length < 8) {
+      return c.json(
+        {
+          success: false,
+          message: "Password minimal 8 karakter!",
+        },
+        400,
+      );
+    }
+    // Mencari apakah nomor HP sudah terdaftar
+    const existingUser = await db(c.env.DB)
+      .select()
+      .from(users)
+      .where(eq(users.noHp, noHp))
+      .limit(1);
+
+    // Jika nomor HP sudah digunakan
+    if (existingUser.length > 0) {
+      return c.json(
+        {
+          success: false,
+          message: "Nomor HP sudah terdaftar!",
+        },
+        409,
+      );
+    }
+    // Mengamankan password sebelum disimpan
+    const hashedPassword = await hashPassword(password);
+
+    // Menyimpan akun warga ke database
+    await db(c.env.DB).insert(users).values({
+      nama: namaBersih,
+      noHp: noHp,
+      password: hashedPassword,
+      role: "warga",
+    });
+
+    // Mengirim respons jika registrasi berhasil
+    return c.json(
+      {
+        success: true,
+        message: "Registrasi warga berhasil!",
+      },
+      201,
+    );
+  } catch (error) {
+    // Mencatat kesalahan untuk diperiksa pengembang
+    console.error("Gagal registrasi warga:", error);
+
     return c.json(
       {
         success: false,
-        message: "Nama minimal 3 karakter!",
+        message: "Terjadi kesalahan saat registrasi. Silakan coba lagi.",
       },
-      400,
+      500,
     );
   }
-
-  // Memeriksa panjang password
-  if (password.length < 8) {
-    return c.json(
-      {
-        success: false,
-        message: "Password minimal 8 karakter!",
-      },
-      400,
-    );
-  }
-  // Mencari apakah nomor HP sudah terdaftar
-  const existingUser = await db(c.env.DB)
-    .select()
-    .from(users)
-    .where(eq(users.noHp, noHp))
-    .limit(1);
-
-  // Jika nomor HP sudah digunakan
-  if (existingUser.length > 0) {
-    return c.json(
-      {
-        success: false,
-        message: "Nomor HP sudah terdaftar!",
-      },
-      409,
-    );
-  }
-  // Mengamankan password sebelum disimpan
-  const hashedPassword = await hashPassword(password);
-
-  // Menyimpan akun warga ke database
-  await db(c.env.DB).insert(users).values({
-    nama: namaBersih,
-    noHp: noHp,
-    password: hashedPassword,
-    role: "warga",
-  });
-
-  // Mengirim respons jika registrasi berhasil
-  return c.json(
-    {
-      success: true,
-      message: "Registrasi warga berhasil!",
-    },
-    201,
-  );
 });
 // API untuk memeriksa apakah backend berjalan
 app.get("/api/health", (c) => {
