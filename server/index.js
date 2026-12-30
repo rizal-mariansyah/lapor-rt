@@ -45,6 +45,21 @@ async function hashPassword(password) {
   return `${toHex(salt)}:${toHex(new Uint8Array(hash))}`;
 }
 
+// Fungsi untuk mengamankan password
+async function hashPassword(password) {
+  // Isi fungsi hashPassword tetap seperti sekarang
+}
+
+// Fungsi untuk memeriksa password saat login
+async function verifyPassword(password, storedHash) {
+  // Nanti isi kode verifikasi password di sini
+}
+
+// API untuk registrasi warga
+app.post("/api/register", async (c) => {
+  // Isi registrasi tetap seperti sekarang
+});
+
 // API untuk registrasi warga
 app.post("/api/register", async (c) => {
   try {
