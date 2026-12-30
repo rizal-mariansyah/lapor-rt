@@ -1,4 +1,3 @@
-
 import { sqliteTable, integer, text } from "drizzle-orm/sqlite-core";
 
 // Tabel akun warga dan admin

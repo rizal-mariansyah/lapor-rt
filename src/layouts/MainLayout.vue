@@ -46,8 +46,6 @@ function logout() {
 </template>
 
 <style scoped>
-
-
 .topbar {
   display: flex;
   justify-content: space-between;
