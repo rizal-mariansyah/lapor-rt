@@ -18,7 +18,7 @@
         <div class="form-group">
           <label>Nomor HP</label>
           <input
-            v-model="nomorhp"
+            v-model="nomorHp"
             type="tel"
             placeholder="Masukkan nomor HP"
             required
@@ -80,6 +80,7 @@
 
 <script setup>
 import { ref } from "vue";
+import { useRouter } from "vue-router";
 
 // Mengatur tampilan password
 const showPassword = ref(false);
@@ -91,14 +92,43 @@ const nomorHp = ref("");
 const password = ref("");
 const konfirmasiPassword = ref("");
 
-function register() {
+const router = useRouter();
+
+// Fungsi registrasi warga
+async function register() {
   // Memeriksa apakah password sama
   if (password.value !== konfirmasiPassword.value) {
     alert("Password dan konfirmasi password tidak sama!");
     return;
   }
 
-  alert("Password cocok! Form siap dikirim.");
+  try {
+    // Mengirim data ke backend Hono
+    const response = await fetch("http://127.0.0.1:8787/api/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        nama: nama.value,
+        noHp: nomorHp.value,
+        password: password.value,
+      }),
+    });
+
+    const hasil = await response.json();
+
+    // Jika registrasi berhasil
+    if (hasil.success) {
+      alert(hasil.message);
+      router.push("/login");
+    } else {
+      alert(hasil.message);
+    }
+  } catch (error) {
+    alert("Tidak dapat terhubung ke server.");
+    console.error(error);
+  }
 }
 </script>
 

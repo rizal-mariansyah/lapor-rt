@@ -8,7 +8,8 @@
     {
       "binding": "DB",
       "database_name": "lapor-rt-db",
-      "database_id": "0ef4f079-94e2-45c7-9514-7368125ab7ec"
+      "database_id": "0ef4f079-94e2-45c7-9514-7368125ab7ec",
+      "remote": true
     }
   ]
 }

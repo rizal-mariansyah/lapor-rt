@@ -6,11 +6,11 @@
 
       <form @submit.prevent="login">
         <div class="form-group">
-          <label>Nomor HP / Username</label>
+          <label>Masukan Nomor HP</label>
           <input
             v-model="identitas"
             type="text"
-            placeholder="Masukkan nomor HP atau username"
+            placeholder="Masukkan nomor HP"
             required
           />
         </div>
