@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { count, eq } from "drizzle-orm";
 import { db } from "./db.js";
 import { users } from "../src/db/schema.js";
+import { sign } from "hono/jwt";
 
 // Membuat aplikasi backend Hono
 const app = new Hono();
@@ -45,20 +46,56 @@ async function hashPassword(password) {
   return `${toHex(salt)}:${toHex(new Uint8Array(hash))}`;
 }
 
-// Fungsi untuk mengamankan password
-async function hashPassword(password) {
-  // Isi fungsi hashPassword tetap seperti sekarang
-}
-
 // Fungsi untuk memeriksa password saat login
 async function verifyPassword(password, storedHash) {
-  // Nanti isi kode verifikasi password di sini
-}
+  // Memisahkan salt dan hash dari database
+  const [saltHex, hashHex] = storedHash.split(":");
 
-// API untuk registrasi warga
-app.post("/api/register", async (c) => {
-  // Isi registrasi tetap seperti sekarang
-});
+  // Mengubah hexadecimal menjadi data byte
+  const fromHex = (hex) =>
+    new Uint8Array(
+      hex.match(/.{2}/g).map((byte) => parseInt(byte, 16))
+    );
+
+  const salt = fromHex(saltHex);
+  const originalHash = fromHex(hashHex);
+
+  // Mengubah password menjadi data
+  const encoder = new TextEncoder();
+  const passwordData = encoder.encode(password);
+
+  // Membuat kunci dari password yang dimasukkan
+  const key = await crypto.subtle.importKey(
+    "raw",
+    passwordData,
+    "PBKDF2",
+    false,
+    ["deriveBits"]
+  );
+
+  // Menghitung hash password yang dimasukkan
+  const newHash = await crypto.subtle.deriveBits(
+    {
+      name: "PBKDF2",
+      salt: salt,
+      iterations: 310000,
+      hash: "SHA-256",
+    },
+    key,
+    256
+  );
+
+  // Membandingkan hash
+  const result = new Uint8Array(newHash);
+
+  let difference = result.length ^ originalHash.length;
+
+  for (let i = 0; i < result.length; i++) {
+    difference |= result[i] ^ originalHash[i];
+  }
+
+  return difference === 0;
+}
 
 // API untuk registrasi warga
 app.post("/api/register", async (c) => {
@@ -192,6 +229,89 @@ app.get("/api/db-check", async (c) => {
     message: "Database berhasil terhubung!",
     total_users: result[0].total,
   });
+});
+
+// API untuk login warga dan admin
+app.post("/api/login", async (c) => {
+  try {
+    // Mengambil data dari permintaan frontend
+    const body = await c.req.json();
+
+    const { identitas, password } = body;
+
+    // Memeriksa input
+    if (
+      typeof identitas !== "string" ||
+      typeof password !== "string" ||
+      !identitas.trim() ||
+      !password
+    ) {
+      return c.json({
+        success: false,
+        message: "Identitas dan password wajib diisi.",
+      }, 400);
+    }
+
+    // Menentukan pencarian berdasarkan identitas
+    const kolom = /^0[0-9]{9,12}$/.test(identitas.trim())
+      ? "noHp"
+      : "username";
+
+    // Mencari akun di database
+    const hasil = await db(c.env.DB)
+      .select()
+      .from(users)
+      .where(eq(users[kolom], identitas.trim()))
+      .limit(1);
+
+    const user = hasil[0];
+
+    // Memeriksa akun dan password
+    if (!user || !(await verifyPassword(password, user.password))) {
+      return c.json({
+        success: false,
+        message: "Identitas atau password salah.",
+      }, 401);
+    }
+
+    // Memeriksa status akun
+    if (user.status !== "aktif") {
+      return c.json({
+        success: false,
+        message: "Akun tidak aktif.",
+      }, 403);
+    }
+
+    // Membuat token login
+    const token = await sign(
+      {
+        id: user.id,
+        role: user.role,
+        exp: Math.floor(Date.now() / 1000) + 60 * 60 * 8,
+      },
+      c.env.JWT_SECRET
+    );
+
+    // Mengirim hasil login
+    return c.json({
+      success: true,
+      message: "Login berhasil.",
+      token,
+      user: {
+        id: user.id,
+        nama: user.nama,
+        role: user.role,
+      },
+    });
+
+  } catch (error) {
+    console.error("Login error:", error);
+
+    return c.json({
+      success: false,
+      message: "Terjadi kesalahan pada server.",
+    }, 500);
+  }
 });
 
 // Menjalankan aplikasi di Cloudflare Workers
