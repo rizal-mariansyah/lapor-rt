@@ -1,20 +1,29 @@
+<script setup>
+import { useRouter } from "vue-router";
+import { useAuthStore } from "../stores/loginPengguna";
+
+const authStore = useAuthStore();
+const router = useRouter();
+
+// Fungsi untuk keluar dari akun
+function logout() {
+  authStore.logout();
+  router.push("/login");
+}
+</script>
 
 <template>
   <div class="dashboard">
-
-    <!-- Judul halaman -->
     <h1>Selamat Datang di Lapor RT</h1>
     <p>Aplikasi komunikasi dan laporan warga.</p>
 
-    <!-- Tombol Login dan Daftar -->
+    <!-- Tombol Login, Daftar, dan Keluar -->
     <div class="auth-buttons">
-      <RouterLink to="/login" class="btn-login">
-        Login
-      </RouterLink>
+      <RouterLink to="/login" class="btn-login"> Login </RouterLink>
 
-      <RouterLink to="/register" class="btn-register">
-        Daftar
-      </RouterLink>
+      <RouterLink to="/register" class="btn-register"> Daftar </RouterLink>
+
+      <button class="btn-logout" @click="logout">Keluar</button>
     </div>
 
     <!-- Ringkasan informasi -->
@@ -39,7 +48,6 @@
         <p>Informasi terbaru warga</p>
       </div>
     </div>
-
   </div>
 </template>
 
@@ -51,16 +59,21 @@
 }
 
 .btn-login,
-.btn-register {
+.btn-register,
+.btn-logout {
   padding: 10px 22px;
   border-radius: 7px;
   text-decoration: none;
   font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
 }
 
-.btn-login {
+.btn-login,
+.btn-logout {
   background: #15803d;
   color: white;
+  border: none;
 }
 
 .btn-register {
