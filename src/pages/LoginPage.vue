@@ -6,13 +6,23 @@
 
       <form @submit.prevent="login">
         <div class="form-group">
-          <label>Email</label>
-          <input type="email" placeholder="Masukkan email" required />
+          <label>Nomor HP / Username</label>
+          <input
+            v-model="identitas"
+            type="text"
+            placeholder="Masukkan nomor HP atau username"
+            required
+          />
         </div>
 
         <div class="form-group">
           <label>Password</label>
-          <input type="password" placeholder="Masukkan password" required />
+          <input
+            v-model="password"
+            type="password"
+            placeholder="Masukkan password"
+            required
+          />
         </div>
 
         <button type="submit">Masuk</button>
@@ -29,10 +39,36 @@
 </template>
 
 <script setup>
-// Fungsi sementara untuk mencoba tombol login
-function login() {
-  alert("Tampilan login berhasil! Fitur login akan dibuat nanti.");
+import { ref } from "vue";
+
+// Menyimpan identitas dan password
+const identitas = ref("");
+const password = ref("");
+
+// Fungsi login
+async function login() {
+  try {
+    const response = await fetch("http://127.0.0.1:8787/api/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        identitas: identitas.value,
+        password: password.value,
+      }),
+    });
+
+    const hasil = await response.json();
+
+    alert(hasil.message);
+
+  } catch (error) {
+    alert("Tidak dapat terhubung ke server.");
+    console.error(error);
+  }
 }
+
 </script>
 
 <style scoped>

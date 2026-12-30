@@ -4,9 +4,23 @@ import { db } from "./db.js";
 import { users } from "../src/db/schema.js";
 import { sign, verify } from "hono/jwt";
 import { createMiddleware } from "hono/factory";
+import { cors } from "hono/cors";
 
 // Membuat aplikasi backend Hono
 const app = new Hono();
+// Mengizinkan frontend mengakses backend
+app.use(
+  "*",
+  cors({
+    origin: [
+      "http://localhost:5173",
+      "http://127.0.0.1:5173",
+    ],
+    allowMethods: ["GET", "POST", "OPTIONS"],
+    allowHeaders: ["Content-Type", "Authorization"],
+  }),
+);
+
 
 // Middleware untuk memeriksa token login
 const authMiddleware = createMiddleware(async (c, next) => {
