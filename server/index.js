@@ -63,6 +63,42 @@ app.post("/api/register", async (c) => {
       400,
     );
   }
+    // Memeriksa format nomor HP Indonesia
+  const phonePattern = /^0[0-9]{9,12}$/;
+
+  if (!phonePattern.test(noHp)) {
+    return c.json(
+      {
+        success: false,
+        message: "Format nomor HP tidak valid!",
+      },
+      400,
+    );
+  }
+    // Membersihkan spasi di awal dan akhir nama
+  const namaBersih = nama.trim();
+
+  // Memeriksa panjang nama
+  if (namaBersih.length < 3) {
+    return c.json(
+      {
+        success: false,
+        message: "Nama minimal 3 karakter!",
+      },
+      400,
+    );
+  }
+
+  // Memeriksa panjang password
+  if (password.length < 8) {
+    return c.json(
+      {
+        success: false,
+        message: "Password minimal 8 karakter!",
+      },
+      400,
+    );
+  }
   // Mencari apakah nomor HP sudah terdaftar
   const existingUser = await db(c.env.DB)
     .select()
@@ -80,6 +116,25 @@ app.post("/api/register", async (c) => {
       409,
     );
   }
+  // Mengamankan password sebelum disimpan
+  const hashedPassword = await hashPassword(password);
+
+  // Menyimpan akun warga ke database
+  await db(c.env.DB).insert(users).values({
+    nama: namaBersih,
+    noHp: noHp,
+    password: hashedPassword,
+    role: "warga",
+  });
+
+  // Mengirim respons jika registrasi berhasil
+  return c.json(
+    {
+      success: true,
+      message: "Registrasi warga berhasil!",
+    },
+    201,
+  );
 });
 // API untuk memeriksa apakah backend berjalan
 app.get("/api/health", (c) => {
