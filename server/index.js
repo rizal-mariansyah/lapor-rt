@@ -2,10 +2,52 @@ import { Hono } from "hono";
 import { count, eq } from "drizzle-orm";
 import { db } from "./db.js";
 import { users } from "../src/db/schema.js";
-import { sign } from "hono/jwt";
+import { sign, verify } from "hono/jwt";
+import { createMiddleware } from "hono/factory";
 
 // Membuat aplikasi backend Hono
 const app = new Hono();
+
+// Middleware untuk memeriksa token login
+const authMiddleware = createMiddleware(async (c, next) => {
+  // Mengambil token dari header permintaan
+  const authHeader = c.req.header("Authorization");
+
+  // Memeriksa apakah token tersedia
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return c.json(
+      {
+        success: false,
+        message: "Kamu harus login terlebih dahulu.",
+      },
+      401,
+    );
+  }
+
+  // Mengambil bagian token saja
+  const token = authHeader.slice(7);
+
+  try {
+    // Memeriksa keaslian dan masa berlaku token
+    const payload = await verify(token, c.env.JWT_SECRET, "HS256");
+
+    // Menyimpan identitas pengguna untuk route berikutnya
+    c.set("user", payload);
+
+    // Melanjutkan permintaan ke route tujuan
+    await next();
+  } catch (error) {
+    console.error("JWT verification error:", error);
+
+    return c.json(
+      {
+        success: false,
+        message: "Token tidak valid atau sudah kedaluwarsa.",
+      },
+      401,
+    );
+  }
+});
 
 // Fungsi untuk mengamankan password
 async function hashPassword(password) {
@@ -53,9 +95,7 @@ async function verifyPassword(password, storedHash) {
 
   // Mengubah hexadecimal menjadi data byte
   const fromHex = (hex) =>
-    new Uint8Array(
-      hex.match(/.{2}/g).map((byte) => parseInt(byte, 16))
-    );
+    new Uint8Array(hex.match(/.{2}/g).map((byte) => parseInt(byte, 16)));
 
   const salt = fromHex(saltHex);
   const originalHash = fromHex(hashHex);
@@ -70,7 +110,7 @@ async function verifyPassword(password, storedHash) {
     passwordData,
     "PBKDF2",
     false,
-    ["deriveBits"]
+    ["deriveBits"],
   );
 
   // Menghitung hash password yang dimasukkan
@@ -82,7 +122,7 @@ async function verifyPassword(password, storedHash) {
       hash: "SHA-256",
     },
     key,
-    256
+    256,
   );
 
   // Membandingkan hash
@@ -246,16 +286,17 @@ app.post("/api/login", async (c) => {
       !identitas.trim() ||
       !password
     ) {
-      return c.json({
-        success: false,
-        message: "Identitas dan password wajib diisi.",
-      }, 400);
+      return c.json(
+        {
+          success: false,
+          message: "Identitas dan password wajib diisi.",
+        },
+        400,
+      );
     }
 
     // Menentukan pencarian berdasarkan identitas
-    const kolom = /^0[0-9]{9,12}$/.test(identitas.trim())
-      ? "noHp"
-      : "username";
+    const kolom = /^0[0-9]{9,12}$/.test(identitas.trim()) ? "noHp" : "username";
 
     // Mencari akun di database
     const hasil = await db(c.env.DB)
@@ -268,18 +309,24 @@ app.post("/api/login", async (c) => {
 
     // Memeriksa akun dan password
     if (!user || !(await verifyPassword(password, user.password))) {
-      return c.json({
-        success: false,
-        message: "Identitas atau password salah.",
-      }, 401);
+      return c.json(
+        {
+          success: false,
+          message: "Identitas atau password salah.",
+        },
+        401,
+      );
     }
 
     // Memeriksa status akun
     if (user.status !== "aktif") {
-      return c.json({
-        success: false,
-        message: "Akun tidak aktif.",
-      }, 403);
+      return c.json(
+        {
+          success: false,
+          message: "Akun tidak aktif.",
+        },
+        403,
+      );
     }
 
     // Membuat token login
@@ -289,7 +336,7 @@ app.post("/api/login", async (c) => {
         role: user.role,
         exp: Math.floor(Date.now() / 1000) + 60 * 60 * 8,
       },
-      c.env.JWT_SECRET
+      c.env.JWT_SECRET,
     );
 
     // Mengirim hasil login
@@ -303,15 +350,32 @@ app.post("/api/login", async (c) => {
         role: user.role,
       },
     });
-
   } catch (error) {
     console.error("Login error:", error);
 
-    return c.json({
-      success: false,
-      message: "Terjadi kesalahan pada server.",
-    }, 500);
+    return c.json(
+      {
+        success: false,
+        message: "Terjadi kesalahan pada server.",
+      },
+      500,
+    );
   }
+});
+
+// API untuk menguji middleware login
+app.get("/api/protected", authMiddleware, (c) => {
+  // Mengambil identitas pengguna dari token
+  const user = c.get("user");
+
+  return c.json({
+    success: true,
+    message: "Kamu berhasil mengakses halaman yang dilindungi!",
+    user: {
+      id: user.id,
+      role: user.role,
+    },
+  });
 });
 
 // Menjalankan aplikasi di Cloudflare Workers
