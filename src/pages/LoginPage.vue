@@ -17,12 +17,23 @@
 
         <div class="form-group">
           <label>Password</label>
-          <input
-            v-model="password"
-            type="password"
-            placeholder="Masukkan password"
-            required
-          />
+
+          <div class="password-wrapper">
+            <input
+              v-model="password"
+              :type="showPassword ? 'text' : 'password'"
+              placeholder="Masukkan password"
+              required
+            />
+
+            <button
+              type="button"
+              class="toggle-password"
+              @click="showPassword = !showPassword"
+            >
+              {{ showPassword ? "🙈" : "👁" }}
+            </button>
+          </div>
         </div>
 
         <button type="submit">Masuk</button>
@@ -42,6 +53,9 @@
 import { ref } from "vue";
 import { useAuthStore } from "../stores/loginPengguna";
 import { useRouter } from "vue-router";
+
+// melihat atau menyembunyikan password
+const showPassword = ref(false);
 
 // Menggunakan penyimpanan login
 const authStore = useAuthStore();
@@ -167,5 +181,30 @@ button:hover {
   text-align: center;
   margin-top: 18px;
   font-size: 14px;
+}
+
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper input {
+  padding-right: 45px;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: auto;
+  padding: 5px;
+  background: transparent;
+  color: #555;
+  border: none;
+  cursor: pointer;
+}
+
+.toggle-password:hover {
+  background: transparent;
 }
 </style>

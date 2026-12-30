@@ -11,18 +11,48 @@
         </div>
 
         <div class="form-group">
-          <label>Email</label>
-          <input type="email" placeholder="Masukkan email" required />
+          <label>Nomor HP</label>
+          <input type="tel" placeholder="Masukkan nomor HP" required />
         </div>
 
         <div class="form-group">
           <label>Password</label>
-          <input type="password" placeholder="Buat password" required />
+
+          <div class="password-wrapper">
+            <input
+              :type="showPassword ? 'text' : 'password'"
+              placeholder="Buat password"
+              required
+            />
+
+            <button
+              type="button"
+              class="toggle-password"
+              @click="showPassword = !showPassword"
+            >
+              {{ showPassword ? "🙈" : "👁" }}
+            </button>
+          </div>
         </div>
 
         <div class="form-group">
           <label>Konfirmasi Password</label>
-          <input type="password" placeholder="Ulangi password" required />
+
+          <div class="password-wrapper">
+            <input
+              :type="showConfirmPassword ? 'text' : 'password'"
+              placeholder="Ulangi password"
+              required
+            />
+
+            <button
+              type="button"
+              class="toggle-password"
+              @click="showConfirmPassword = !showConfirmPassword"
+            >
+              {{ showConfirmPassword ? "🙈" : "👁" }}
+            </button>
+          </div>
         </div>
 
         <button type="submit">Daftar</button>
@@ -37,6 +67,12 @@
 </template>
 
 <script setup>
+import { ref } from "vue";
+
+// Mengatur tampilan password
+const showPassword = ref(false);
+const showConfirmPassword = ref(false);
+
 // Fungsi sementara untuk mencoba tombol daftar
 function register() {
   alert("Form pendaftaran berhasil! Fitur registrasi akan dibuat nanti.");
@@ -116,5 +152,30 @@ button:hover {
 .login-text a {
   color: #15803d;
   text-decoration: none;
+}
+
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper input {
+  padding-right: 45px;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: auto;
+  padding: 5px;
+  background: transparent;
+  color: #555;
+  border: none;
+  cursor: pointer;
+}
+
+.toggle-password:hover {
+  background: transparent;
 }
 </style>
