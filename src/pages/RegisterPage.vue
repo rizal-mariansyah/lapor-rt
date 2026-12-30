@@ -7,12 +7,22 @@
       <form @submit.prevent="register">
         <div class="form-group">
           <label>Nama Lengkap</label>
-          <input type="text" placeholder="Masukkan nama lengkap" required />
+          <input
+            v-model="nama"
+            type="text"
+            placeholder="Masukkan nama lengkap"
+            required
+          />
         </div>
 
         <div class="form-group">
           <label>Nomor HP</label>
-          <input type="tel" placeholder="Masukkan nomor HP" required />
+          <input
+            v-model="nomorhp"
+            type="tel"
+            placeholder="Masukkan nomor HP"
+            required
+          />
         </div>
 
         <div class="form-group">
@@ -20,6 +30,7 @@
 
           <div class="password-wrapper">
             <input
+              v-model="password"
               :type="showPassword ? 'text' : 'password'"
               placeholder="Buat password"
               required
@@ -40,6 +51,7 @@
 
           <div class="password-wrapper">
             <input
+              v-model="konfirmasiPassword"
               :type="showConfirmPassword ? 'text' : 'password'"
               placeholder="Ulangi password"
               required
@@ -73,9 +85,20 @@ import { ref } from "vue";
 const showPassword = ref(false);
 const showConfirmPassword = ref(false);
 
-// Fungsi sementara untuk mencoba tombol daftar
+// Menampung data formulir
+const nama = ref("");
+const nomorHp = ref("");
+const password = ref("");
+const konfirmasiPassword = ref("");
+
 function register() {
-  alert("Form pendaftaran berhasil! Fitur registrasi akan dibuat nanti.");
+  // Memeriksa apakah password sama
+  if (password.value !== konfirmasiPassword.value) {
+    alert("Password dan konfirmasi password tidak sama!");
+    return;
+  }
+
+  alert("Password cocok! Form siap dikirim.");
 }
 </script>
 
