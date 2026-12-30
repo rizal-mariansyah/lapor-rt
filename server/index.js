@@ -21,7 +21,7 @@ async function hashPassword(password) {
     passwordData,
     "PBKDF2",
     false,
-    ["deriveBits"]
+    ["deriveBits"],
   );
 
   // Memproses password menggunakan PBKDF2
@@ -33,7 +33,7 @@ async function hashPassword(password) {
       hash: "SHA-256",
     },
     key,
-    256
+    256,
   );
 
   // Mengubah data menjadi teks hexadecimal
@@ -60,7 +60,24 @@ app.post("/api/register", async (c) => {
         success: false,
         message: "Semua data wajib diisi!",
       },
-      400
+      400,
+    );
+  }
+  // Mencari apakah nomor HP sudah terdaftar
+  const existingUser = await db(c.env.DB)
+    .select()
+    .from(users)
+    .where(eq(users.noHp, noHp))
+    .limit(1);
+
+  // Jika nomor HP sudah digunakan
+  if (existingUser.length > 0) {
+    return c.json(
+      {
+        success: false,
+        message: "Nomor HP sudah terdaftar!",
+      },
+      409,
     );
   }
 });
@@ -78,9 +95,7 @@ app.get("/api/db-check", async (c) => {
   const database = db(c.env.DB);
 
   // Menghitung jumlah akun di tabel users
-  const result = await database
-    .select({ total: count() })
-    .from(users);
+  const result = await database.select({ total: count() }).from(users);
 
   return c.json({
     success: true,
